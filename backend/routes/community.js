@@ -59,7 +59,7 @@ async function serializePosts(posts, userId) {
   const commentCounts = new Map(comments.map((comment) => [comment._id.toString(), comment.count]))
   return posts.map(({ likedBy = [], savedBy = [], ...post }) => ({
     ...post,
-    author: post.userId?.name || 'English Coach learner',
+    author: post.userId?.name || 'Note Club learner',
     authorId: post.userId?._id?.toString() || '',
     userId: undefined,
     likeCount: likedBy.length,

@@ -1,4 +1,4 @@
-# English Coach
+# Note Club
 
 An English-writing practice app with AI feedback and a learner community. Practice essays, emails, stories, exam answers, or free writing; get a score, corrections, and vocabulary suggestions. Save reviewed writing privately, or choose to share it with other learners.
 
@@ -47,5 +47,12 @@ The app runs at `http://localhost:5173`, and the API runs at `http://localhost:3
 - The feed includes five clearly marked example posts so the community layout feels active before real learners publish.
 
 If the page says the community routes are out of date, the API process is still running older code. Stop that process with `Ctrl+C` in its terminal, then from the `backend` folder run `npm run dev` again and refresh the app. The Groq key is only used for AI writing reviews; MongoDB and the API serve the community features.
+
+## Deploying to Render
+
+- Deploy `backend` as a Web Service with `npm ci` as the build command and `npm start` as the start command. Set `MONGODB_URI`, `JWT_SECRET`, `GROQ_API_KEY`, and `CLIENT_ORIGIN` in the service environment. Render supplies `PORT`; the API listens on it after MongoDB connects.
+- In MongoDB Atlas, allow the Render service's outbound IP addresses in **Network Access**. For a temporary connectivity test only, `0.0.0.0/0` allows connections from anywhere; restrict it again for production and use a database user with a strong password.
+- Set the frontend's `VITE_API_URL` to the deployed API origin, such as `https://your-api.onrender.com` (do not append `/api`). This is a frontend build-time setting, not a backend setting.
+- If Render reports “No open ports” while MongoDB connection fails, fix the Atlas network access/URI first; the API does not begin listening until its MongoDB connection succeeds.
 
 Writing topics and drafts are sent to Groq for feedback. Use a private MongoDB instance and review Groq's data handling terms before submitting sensitive writing. The AI score and suggestions can be wrong; use them as practice feedback, not as a definitive assessment.

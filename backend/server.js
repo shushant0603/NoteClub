@@ -66,7 +66,7 @@ async function startServer() {
   try {
     await mongoose.connect(mongoUri)
     app.listen(port, () => {
-      console.log(`English Coach API listening on port ${port}`)
+      console.log(`Note Club API listening on port ${port}`)
     })
   } catch (error) {
     console.error('MongoDB connection failed:', error.message)

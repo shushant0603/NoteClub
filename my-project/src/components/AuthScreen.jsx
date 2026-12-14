@@ -37,7 +37,7 @@ function AuthScreen({ onAuthenticated }) {
   return (
     <main className="auth-page content-width">
       <section className="auth-intro">
-        <span className="auth-kicker"><Sparkles size={14} /> YOUR PERSONAL ENGLISH COACH</span>
+        <span className="auth-kicker"><Sparkles size={14} /> YOUR WRITING COMMUNITY</span>
         <h1>Write a little.<br /><span>Grow every day.</span></h1>
         <p>Practice essays, emails, stories, or anything on your mind. Get a clear score, helpful corrections, and better word choices.</p>
         <div className="auth-benefits">
@@ -74,7 +74,7 @@ function AuthScreen({ onAuthenticated }) {
         </form>
 
         <p className="auth-switch">
-          {isRegistering ? 'Already have an account?' : 'New to English Coach?'}
+          {isRegistering ? 'Already have an account?' : 'New to Note Club?'}
           <button type="button" onClick={toggleMode}>{isRegistering ? 'Sign in' : 'Create an account'}</button>
         </p>
       </section>

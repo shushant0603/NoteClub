@@ -9,9 +9,9 @@ function Navbar({ user, searchTerm, onSearchChange, streak, onWrite, onLogout })
   return (
     <header className="site-header">
       <nav className="navbar" aria-label="Main navigation">
-        <button className="brand" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="English Coach home">
+        <button className="brand" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Note Club home">
           <span className="brand-mark"><Sparkles size={17} strokeWidth={2.2} /></span>
-          <span>English <span className="brand-accent">Coach</span></span>
+          <span>Note <span className="brand-accent">Club</span></span>
         </button>
 
         <label className="navbar-search">
