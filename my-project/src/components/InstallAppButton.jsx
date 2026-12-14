@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Download, Share } from 'lucide-react'
+import {
+  clearDeferredInstallPrompt, getDeferredInstallPrompt, subscribeToInstallPrompt,
+} from '../services/installPrompt.js'
 
 function isMacSafari() {
   const userAgent = navigator.userAgent
@@ -18,16 +21,12 @@ function isStandalone() {
 }
 
 export default function InstallAppButton() {
-  const [installPrompt, setInstallPrompt] = useState(null)
+  const [installPrompt, setInstallPrompt] = useState(getDeferredInstallPrompt)
   const [showInstallHelp, setShowInstallHelp] = useState(false)
   const [installed, setInstalled] = useState(isStandalone)
   const safari = isMacSafari()
 
   useEffect(() => {
-    const handleInstallPrompt = (event) => {
-      event.preventDefault()
-      setInstallPrompt(event)
-    }
     const handleInstalled = () => {
       setInstalled(true)
       setInstallPrompt(null)
@@ -35,11 +34,11 @@ export default function InstallAppButton() {
     const displayMode = window.matchMedia('(display-mode: standalone)')
     const handleDisplayModeChange = () => setInstalled(isStandalone())
 
-    window.addEventListener('beforeinstallprompt', handleInstallPrompt)
+    const unsubscribe = subscribeToInstallPrompt(setInstallPrompt)
     window.addEventListener('appinstalled', handleInstalled)
     displayMode.addEventListener?.('change', handleDisplayModeChange)
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleInstallPrompt)
+      unsubscribe()
       window.removeEventListener('appinstalled', handleInstalled)
       displayMode.removeEventListener?.('change', handleDisplayModeChange)
     }
@@ -51,7 +50,7 @@ export default function InstallAppButton() {
     if (installPrompt) {
       await installPrompt.prompt()
       await installPrompt.userChoice
-      setInstallPrompt(null)
+      clearDeferredInstallPrompt(installPrompt)
       return
     }
     setShowInstallHelp((visible) => !visible)
