@@ -1,0 +1,51 @@
+# English Coach
+
+An English-writing practice app with AI feedback and a learner community. Practice essays, emails, stories, exam answers, or free writing; get a score, corrections, and vocabulary suggestions. Save reviewed writing privately, or choose to share it with other learners.
+
+## Requirements
+
+- Node.js 20 or newer
+- MongoDB running locally or a MongoDB Atlas URI
+- A Groq API key
+
+## Run locally
+
+1. From the project root, copy the backend environment example once:
+
+   ```sh
+   cp backend/.env.example backend/.env
+   ```
+
+   Set `GROQ_API_KEY` to your Groq API key, set `MONGODB_URI` to your local MongoDB or Atlas URI, and replace `JWT_SECRET` with a private random value of at least 32 characters. The sample MongoDB URI uses a local MongoDB server.
+
+2. Start the API in a terminal:
+
+   ```sh
+   cd backend
+   npm ci
+   npm run dev
+   ```
+
+3. In a second terminal at the project root, copy the frontend environment example once and start Vite:
+
+   ```sh
+   cp my-project/.env.example my-project/.env
+   cd my-project
+   npm ci
+   npm run dev
+   ```
+
+The app runs at `http://localhost:5173`, and the API runs at `http://localhost:3001`. Create an account to begin. `.env` files are local-only and ignored by Git. MongoDB must be available before the API starts.
+
+## Practice and community
+
+- The default **Community Feed** includes the daily topic, a writing shortcut, learner posts, grammar poll, word of the day, leaderboard, and topic suggestions.
+- **Today's Topic** includes the current prompt and a 14-day archive. **Practice Studio** keeps AI-reviewed writing private, while **Saved** collects bookmarked community posts.
+- **Write** opens a spacious, focused editor with the selected topic and vocabulary. Community posts can be opened in a full reading view with Cheer and comment actions.
+- **AI quick review** calls Groq and saves a private review. Posting that same draft makes it public; direct posting also runs an AI review. Public posts show the author's display name and AI feedback.
+- Learners can cheer, bookmark, and comment on public posts. Replies can be tagged as a **Grammar Tip** or **Cheer**.
+- The feed includes five clearly marked example posts so the community layout feels active before real learners publish.
+
+If the page says the community routes are out of date, the API process is still running older code. Stop that process with `Ctrl+C` in its terminal, then from the `backend` folder run `npm run dev` again and refresh the app. The Groq key is only used for AI writing reviews; MongoDB and the API serve the community features.
+
+Writing topics and drafts are sent to Groq for feedback. Use a private MongoDB instance and review Groq's data handling terms before submitting sensitive writing. The AI score and suggestions can be wrong; use them as practice feedback, not as a definitive assessment.
