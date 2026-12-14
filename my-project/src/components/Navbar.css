@@ -81,6 +81,48 @@
 .navbar-search kbd { color: #aaa99f; font: inherit; font-size: 9px; white-space: nowrap; }
 .navbar-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 14px; }
 
+.offline-pill,
+.sync-posts-button,
+.install-app-button {
+  min-height: 31px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: 1px solid #dfe9e5;
+  border-radius: 999px;
+  color: #176b5f;
+  background: #f0f8f5;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.offline-pill { color: #79551f; border-color: #f0dfb9; background: #fff8e8; }
+.sync-posts-button, .install-app-button { cursor: pointer; }
+.sync-posts-button:disabled { opacity: .55; cursor: not-allowed; }
+.navbar-sync-message { max-width: 180px; color: #597168; font-size: 10px; }
+.install-app { position: relative; }
+.install-app-button:hover, .sync-posts-button:not(:disabled):hover { background: #e4f2ed; }
+.install-app-popover {
+  width: 230px;
+  position: absolute;
+  top: 40px;
+  right: 0;
+  z-index: 25;
+  padding: 12px;
+  border: 1px solid #e8ebe6;
+  border-radius: 10px;
+  color: #424a43;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(28 34 27 / 12%);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: normal;
+}
+
 .streak-chip {
   display: inline-flex;
   align-items: center;
@@ -151,6 +193,8 @@
   .navbar-search { width: auto; flex: 1; margin: 0; }
   .navbar-search kbd, .streak-chip span { display: none; }
   .navbar-actions { gap: 9px; }
+  .offline-pill { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+  .navbar-sync-message { display: none; }
 }
 
 @media (max-width: 420px) {
@@ -160,4 +204,7 @@
   .navbar-search { height: 32px; padding-inline: 8px; gap: 5px; }
   .navbar-search input { font-size: 10px; }
   .navbar-write { min-height: 32px; gap: 5px; padding-inline: 9px; }
+  .install-app-button, .sync-posts-button { min-height: 30px; padding-inline: 7px; font-size: 9px; }
+  .offline-pill { width: 30px; height: 30px; padding: 0; font-size: 0; }
+  .offline-pill::before { content: 'OFF'; font-size: 8px; }
 }

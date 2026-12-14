@@ -1,11 +1,15 @@
 import { Flame, LogOut, PenLine, Search, Sparkles } from 'lucide-react'
+import InstallAppButton from './InstallAppButton.jsx'
 import './Navbar.css'
 
 function initials(name = '') {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || 'Y'
 }
 
-function Navbar({ user, searchTerm, onSearchChange, streak, onWrite, onLogout }) {
+function Navbar({
+  user, searchTerm, onSearchChange, streak, onWrite, onLogout,
+  isOnline, pendingPostCount, syncingPosts, syncMessage, onSyncPosts,
+}) {
   return (
     <header className="site-header">
       <nav className="navbar" aria-label="Main navigation">
@@ -26,6 +30,20 @@ function Navbar({ user, searchTerm, onSearchChange, streak, onWrite, onLogout })
         </label>
 
         <div className="navbar-actions">
+          {!isOnline && <span className="offline-pill">Offline Mode — drafts saved locally</span>}
+          {pendingPostCount > 0 && (
+            <button
+              className="sync-posts-button"
+              type="button"
+              onClick={onSyncPosts}
+              disabled={!isOnline || syncingPosts}
+              title={syncMessage || `${pendingPostCount} post${pendingPostCount === 1 ? '' : 's'} waiting to sync`}
+            >
+              {syncingPosts ? 'Syncing…' : `Sync ${pendingPostCount}`}
+            </button>
+          )}
+          {syncMessage && <span className="navbar-sync-message" role="status">{syncMessage}</span>}
+          <InstallAppButton />
           <span className="streak-chip" title={`${streak} day writing streak`}>
             <Flame size={16} fill={streak ? 'currentColor' : 'none'} />
             <strong>{streak}</strong><span>day streak</span>

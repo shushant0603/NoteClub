@@ -37,6 +37,14 @@ An English-writing practice app with AI feedback and a learner community. Practi
 
 The app runs at `http://localhost:5173`, and the API runs at `http://localhost:3001`. Create an account to begin. `.env` files are local-only and ignored by Git. MongoDB must be available before the API starts.
 
+## Install and use offline
+
+- The frontend is a PWA. In Chrome, Edge, or Brave, use the app's **Install** button (or the browser's install control). In macOS Safari, use **Share → Add to Dock**.
+- The VS Code embedded browser may not provide a native install prompt. Open the site in Chrome, Edge, or Safari; the navbar's **Install app** button also shows browser-specific guidance.
+- The app shell and static assets are cached for repeat visits. After signing in once, your account session and writing draft are kept on that device so you can reopen the editor offline.
+- Posts written offline are queued locally and are not shared automatically. Reconnect, then choose **Sync** in the navbar to publish them. AI review and community actions still need an internet connection.
+- Vite's development service worker is enabled for local PWA testing. To test a clean install after changing the manifest or service worker, unregister the old worker in DevTools and reload.
+
 ## Practice and community
 
 - The default **Community Feed** includes the daily topic, a writing shortcut, learner posts, grammar poll, word of the day, leaderboard, and topic suggestions.

@@ -6,6 +6,9 @@ import {
 } from 'lucide-react'
 import WritingCoach from './WritingCoach.jsx'
 import {
+  clearWritingDraft, getUserStorageId, loadWritingDraft, queueWritingPost, saveWritingDraft,
+} from '../services/offlineStorage.js'
+import {
   addCommunityPostComment, analyzeWriting, createTopicSuggestion, deleteCommunityPostComment,
   getCommunityFeed, getCommunityPostComments, getDailyTopics, getGrammarPoll, getLeaderboard,
   getSavedCommunityPosts, getTopicSuggestions, getWritingHistory, publishWriting,
@@ -188,7 +191,12 @@ function AppNotice({ error, notice, onClose }) {
   )
 }
 
-function CommunityBoard({ currentUser, activePage, onPageChange, searchTerm, weeklyPosts, onStatsChange }) {
+function CommunityBoard({
+  currentUser, activePage, onPageChange, searchTerm, weeklyPosts, onStatsChange,
+  isOnline, onQueueChange,
+}) {
+  const userStorageId = getUserStorageId(currentUser)
+  const [storedDraft] = useState(() => loadWritingDraft(userStorageId))
   const [dayKey, setDayKey] = useState(() => localDayKey())
   const [todayTopic, setTodayTopic] = useState(null)
   const [archive, setArchive] = useState([])
@@ -205,10 +213,10 @@ function CommunityBoard({ currentUser, activePage, onPageChange, searchTerm, wee
   const [suggestionTitle, setSuggestionTitle] = useState('')
   const [suggestionDescription, setSuggestionDescription] = useState('')
   const [savingSuggestion, setSavingSuggestion] = useState(false)
-  const [draftCategory, setDraftCategory] = useState('today')
-  const [draftTopic, setDraftTopic] = useState(null)
-  const [draftTitle, setDraftTitle] = useState('')
-  const [draftContent, setDraftContent] = useState('')
+  const [draftCategory, setDraftCategory] = useState(() => storedDraft?.category || 'today')
+  const [draftTopic, setDraftTopic] = useState(() => storedDraft?.topic || null)
+  const [draftTitle, setDraftTitle] = useState(() => storedDraft?.title || '')
+  const [draftContent, setDraftContent] = useState(() => storedDraft?.content || '')
   const [quickReview, setQuickReview] = useState(null)
   const [reviewing, setReviewing] = useState(false)
   const [publishing, setPublishing] = useState(false)
@@ -221,6 +229,19 @@ function CommunityBoard({ currentUser, activePage, onPageChange, searchTerm, wee
   const tomorrowKey = useMemo(() => shiftDay(dayKey, 1), [dayKey])
   const suggestionDayKey = tomorrowKey
   const wordOfDay = useMemo(() => getTodayWord(dayKey), [dayKey])
+
+  useEffect(() => {
+    try {
+      saveWritingDraft(userStorageId, {
+        category: draftCategory,
+        topic: draftTopic,
+        title: draftTitle,
+        content: draftContent,
+      })
+    } catch (storageError) {
+      setError(storageError.message || 'This device could not save your draft.')
+    }
+  }, [userStorageId, draftCategory, draftTopic, draftTitle, draftContent])
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -245,20 +266,22 @@ function CommunityBoard({ currentUser, activePage, onPageChange, searchTerm, wee
       if (topicsResult.status === 'fulfilled') {
         setTodayTopic(topicsResult.value.today)
         setArchive(topicsResult.value.archive)
-        setDraftTopic(topicsResult.value.today)
+        setDraftTopic(storedDraft?.topic || topicsResult.value.today)
       }
       if (pollResult.status === 'fulfilled') setPoll(pollResult.value)
       if (leadersResult.status === 'fulfilled') setLeaders(leadersResult.value)
       if (suggestionsResult.status === 'fulfilled') setSuggestions(suggestionsResult.value)
       if (historyResult.status === 'fulfilled') onStatsChange(calculateStats(historyResult.value, dayKey))
-      if (failures.some((result) => result.reason.response?.status === 404)) {
+      if (!isOnline) {
+        setNotice('You are offline. Your writing stays saved on this device.')
+      } else if (failures.some((result) => result.reason.response?.status === 404)) {
         setError('The API is running old code. Stop it with Ctrl+C, restart using `npm run dev` in the backend folder, then refresh this page. Groq is only used for AI writing reviews.')
       } else if (failures.length) {
         setError('Some community features could not load. Check the API and MongoDB connection, then retry.')
       }
     }).finally(() => { if (active) setLoadingWidgets(false) })
     return () => { active = false }
-  }, [dayKey, tomorrowKey, onStatsChange])
+  }, [dayKey, tomorrowKey, onStatsChange, storedDraft, isOnline])
 
   useEffect(() => {
     let active = true
@@ -279,14 +302,14 @@ function CommunityBoard({ currentUser, activePage, onPageChange, searchTerm, wee
         if (activePage === 'saved') setSavedPosts(communityPosts)
         else setPosts(communityPosts)
       }).catch((requestError) => {
-        if (active) setError(requestError.response?.data?.error || 'Could not load the community feed. Please try again.')
+        if (active && isOnline) setError(requestError.response?.data?.error || 'Could not load the community feed. Please try again.')
       }).finally(() => { if (active) setLoadingFeed(false) })
     }, searchTerm ? 220 : 0)
     return () => {
       active = false
       window.clearTimeout(timer)
     }
-  }, [activePage, category, dayKey, searchTerm])
+  }, [activePage, category, dayKey, isOnline, searchTerm])
 
   const refreshStats = useCallback(async (entries) => {
     try {
@@ -488,6 +511,27 @@ function CommunityBoard({ currentUser, activePage, onPageChange, searchTerm, wee
     setError('')
     setNotice('')
     const draft = getDraftPayload()
+    if (!isOnline) {
+      try {
+        const queuedDraft = draft.category === 'today' && !draft.dailyTopicKey
+          ? { ...draft, category: 'freewrite' }
+          : draft
+        const queuedPosts = queueWritingPost(userStorageId, queuedDraft)
+        onQueueChange(queuedPosts)
+        clearWritingDraft(userStorageId)
+        setQuickReview(null)
+        setDraftTitle('')
+        setDraftContent('')
+        setDraftCategory('today')
+        setDraftTopic(todayTopic)
+        onPageChange('feed')
+        setNotice('Your post is saved on this device. It will only go public when you choose Sync.')
+      } catch (storageError) {
+        setError(storageError.message || 'This device could not save your post for syncing.')
+      }
+      setPublishing(false)
+      return
+    }
     try {
       let entry
       if (quickReview?.signature === draftSignature(draft)) {
@@ -511,6 +555,7 @@ function CommunityBoard({ currentUser, activePage, onPageChange, searchTerm, wee
       setDraftContent('')
       setDraftCategory('today')
       setDraftTopic(todayTopic)
+      clearWritingDraft(userStorageId)
       onPageChange('feed')
       setCategory('all')
       setNotice('Your writing is live in the community. Nicely done!')
